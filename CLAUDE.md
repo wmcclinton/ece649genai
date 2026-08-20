@@ -58,6 +58,71 @@ resources/            # Papers, slides, and supplemental references
 | Final project presentations | Wed Nov 18, 2026 |
 | Final exam (cumulative, Parts I–VI) | Dec 3–9, 2026 |
 
+## GPU Access and Recommended Student Setup
+
+Many course notebooks require a GPU (diffusion models, large transformers, VLAs). When a student needs GPU access, use the following tiered guidance.
+
+### Why VS Code is the Recommended Setup
+
+Students should install **Visual Studio Code** as their primary IDE for this course. Here is why:
+
+- **AI coding assistants**: VS Code gives access to both **GitHub Copilot** and **Claude Code** (via the Claude extension) directly inside their editor — autocomplete, inline explanations, and chat over their actual notebook files.
+- **Colab GPU backend**: The official **Google Colab extension for VS Code** lets students run their local `.ipynb` files on Colab's free cloud GPUs (T4) without leaving VS Code or uploading files manually.
+- **One environment for everything**: They write, debug, get AI help, and run on GPU — all without switching tools.
+
+### Tiered Guidance by Situation
+
+| Student Situation | Recommended Path |
+|-------------------|-----------------|
+| Doesn't have VS Code yet | Install VS Code first (see below) — it unlocks everything else |
+| Has VS Code | VS Code + Google Colab Extension (primary path) |
+| Quick one-off run, no VS Code | Browser upload to colab.research.google.com |
+| Has a local GPU and prefers Colab UI | Colab local runtime (see Method 3 below) |
+| Needs longer runs or more VRAM than Colab free tier | Kaggle Kernels (free P100), UM HPC, or cloud VM |
+
+### Method 1 (Primary): VS Code + Google Colab Extension
+
+This is the setup every student should complete once at the start of the course.
+
+1. Download and install **Visual Studio Code** from https://code.visualstudio.com
+2. Inside VS Code, install these extensions from the Extensions panel (`Cmd+Shift+X` / `Ctrl+Shift+X`):
+   - **Jupyter** (Microsoft)
+   - **Google Colab** (Google)
+   - **GitHub Copilot** (GitHub) — requires a free GitHub Education account or paid plan
+   - **Claude for VS Code** (Anthropic) — for Claude Code access
+3. Open any `.ipynb` notebook from this repo in VS Code.
+4. Click **Select Kernel** (top right of the notebook) → choose **Colab** → sign in with your Google account → select **T4 GPU**.
+5. Run cells normally — execution happens on Colab's GPU, results stream back into VS Code.
+
+### Method 2 (Fallback): Browser Upload to Colab
+
+Use this for a quick one-off run without VS Code setup.
+
+1. Go to https://colab.research.google.com
+2. **File → Upload notebook** → select the `.ipynb` file
+3. **Runtime → Change runtime type → Hardware accelerator → T4 GPU → Save**
+4. **Runtime → Run all**
+
+### Method 3 (Local GPU Only): Colab Interface on Local Hardware
+
+Only recommended for students who already have a capable local GPU and prefer the Colab browser UI.
+
+1. Install the WebSocket bridge: `pip install jupyter_http_over_ws && jupyter serverextension enable --py jupyter_http_over_ws`
+2. Start Jupyter: `jupyter notebook --NotebookApp.allow_origin='https://colab.research.google.com' --port=8888 --NotebookApp.port_retries=0`
+3. Copy the `http://localhost:8888/?token=...` URL from your terminal.
+4. In Colab browser: **Connect dropdown → Connect to a local runtime** → paste the URL → Connect.
+
+### Notebook GPU Conventions
+
+- All notebooks must include a device-detection cell immediately after imports:
+  ```python
+  import torch
+  device = "cuda" if torch.cuda.is_available() else "cpu"
+  print(f"Using device: {device}")
+  ```
+- Always call `.to(device)` on models and tensors — never hardcode `"cuda"` or `"cpu"`.
+- This ensures notebooks run correctly on Colab, local GPU, and CPU-only machines without modification.
+
 ## Conventions — Always Follow
 
 - All notebooks must run top-to-bottom without manual intervention.
